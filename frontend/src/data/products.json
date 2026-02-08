@@ -1,0 +1,134 @@
+[
+  {
+    "id": "prod-001",
+    "name": "Artisan Leather Tote",
+    "description": "Hand-crafted from premium full-grain leather, this spacious tote combines timeless elegance with everyday functionality. Features brass hardware, cotton lining, and interior pockets.",
+    "price": 289.00,
+    "category": "bags",
+    "images": ["/placeholder.svg"],
+    "featured": true,
+    "enabled": true,
+    "stock": 15
+  },
+  {
+    "id": "prod-002",
+    "name": "Minimalist Watch - Rose Gold",
+    "description": "Swiss movement with sapphire crystal glass. The rose gold case pairs beautifully with the genuine Italian leather strap. Water-resistant to 50 meters.",
+    "price": 425.00,
+    "category": "accessories",
+    "images": ["/placeholder.svg"],
+    "featured": true,
+    "enabled": true,
+    "stock": 8
+  },
+  {
+    "id": "prod-003",
+    "name": "Cashmere Blend Scarf",
+    "description": "Luxuriously soft cashmere-silk blend in a versatile neutral tone. Lightweight yet warm, perfect for layering across seasons.",
+    "price": 175.00,
+    "category": "accessories",
+    "images": ["/placeholder.svg"],
+    "featured": true,
+    "enabled": true,
+    "stock": 22
+  },
+  {
+    "id": "prod-004",
+    "name": "Structured Wool Blazer",
+    "description": "Tailored from Italian wool with a modern slim fit. Features horn buttons, functional pockets, and a half-canvas construction for superior drape.",
+    "price": 595.00,
+    "category": "clothing",
+    "images": ["/placeholder.svg"],
+    "featured": true,
+    "enabled": true,
+    "stock": 6
+  },
+  {
+    "id": "prod-005",
+    "name": "Ceramic Pour-Over Set",
+    "description": "Handmade ceramic dripper and carafe set. The spiral ribbed design ensures optimal extraction while the matte glaze adds understated sophistication.",
+    "price": 89.00,
+    "category": "home",
+    "images": ["/placeholder.svg"],
+    "featured": false,
+    "enabled": true,
+    "stock": 30
+  },
+  {
+    "id": "prod-006",
+    "name": "Leather Card Wallet",
+    "description": "Slim profile card holder crafted from vegetable-tanned leather. Holds up to 8 cards with a center cash slot. Ages beautifully over time.",
+    "price": 75.00,
+    "category": "accessories",
+    "images": ["/placeholder.svg"],
+    "featured": false,
+    "enabled": true,
+    "stock": 45
+  },
+  {
+    "id": "prod-007",
+    "name": "Linen Blend Shirt",
+    "description": "Relaxed fit shirt in a breathable linen-cotton blend. Mother-of-pearl buttons and a curved hem create an effortlessly refined look.",
+    "price": 145.00,
+    "category": "clothing",
+    "images": ["/placeholder.svg"],
+    "featured": false,
+    "enabled": true,
+    "stock": 18
+  },
+  {
+    "id": "prod-008",
+    "name": "Hand-Thrown Vase",
+    "description": "Each piece is unique, shaped by hand on the potter's wheel. The reactive glaze creates organic variations in color and texture.",
+    "price": 120.00,
+    "category": "home",
+    "images": ["/placeholder.svg"],
+    "featured": false,
+    "enabled": true,
+    "stock": 12
+  },
+  {
+    "id": "prod-009",
+    "name": "Weekend Duffle Bag",
+    "description": "Waxed canvas body with leather trim and brass fittings. Features a padded laptop sleeve, shoe compartment, and adjustable shoulder strap.",
+    "price": 345.00,
+    "category": "bags",
+    "images": ["/placeholder.svg"],
+    "featured": false,
+    "enabled": true,
+    "stock": 9
+  },
+  {
+    "id": "prod-010",
+    "name": "Merino Wool Beanie",
+    "description": "Extra-fine merino wool in a classic ribbed knit. Naturally temperature-regulating and incredibly soft against the skin.",
+    "price": 65.00,
+    "category": "accessories",
+    "images": ["/placeholder.svg"],
+    "featured": false,
+    "enabled": true,
+    "stock": 35
+  },
+  {
+    "id": "prod-011",
+    "name": "Organic Cotton Tee",
+    "description": "Essential crew neck in heavyweight organic cotton. Pre-washed for softness with reinforced seams for lasting wear.",
+    "price": 55.00,
+    "category": "clothing",
+    "images": ["/placeholder.svg"],
+    "featured": false,
+    "enabled": true,
+    "stock": 50
+  },
+  {
+    "id": "prod-012",
+    "name": "Brass Desk Lamp",
+    "description": "Articulating arm lamp in brushed brass with a weighted marble base. Provides warm, focused task lighting.",
+    "price": 285.00,
+    "category": "home",
+    "images": ["/placeholder.svg"],
+    "featured": false,
+    "enabled": true,
+    "stock": 7
+  }
+]

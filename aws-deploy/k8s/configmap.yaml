@@ -1,0 +1,56 @@
+# ===========================================
+# Mulla Shop - AWS Production ConfigMap
+# Updated with actual AWS resource endpoints
+# ===========================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mulla-shop-config
+  namespace: mulla-shop
+  labels:
+    app.kubernetes.io/name: mulla-shop
+data:
+  # General
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"
+
+  # Service URLs (internal K8s DNS)
+  AUTH_SERVICE_URL: "http://auth-service:3001"
+  PRODUCT_SERVICE_URL: "http://product-service:3002"
+  ORDER_SERVICE_URL: "http://order-service:3003"
+
+  # Rate Limiting
+  RATE_LIMIT_WINDOW_MS: "900000"
+  RATE_LIMIT_MAX_REQUESTS: "100"
+
+  # CORS - will be updated with ALB endpoint
+  CORS_ORIGIN: "*"
+
+  # Feature Flags
+  ENABLE_RATE_LIMITING: "true"
+  ENABLE_REQUEST_LOGGING: "true"
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: database-config
+  namespace: mulla-shop
+  labels:
+    app.kubernetes.io/name: mulla-shop
+data:
+  DB_PORT: "3306"
+  AUTH_DB_NAME: "mulla_shop_auth"
+  PRODUCTS_DB_NAME: "mulla_shop_products"
+  ORDERS_DB_NAME: "mulla_shop_orders"
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aws-config
+  namespace: mulla-shop
+  labels:
+    app.kubernetes.io/name: mulla-shop
+data:
+  AWS_REGION: "eu-north-1"

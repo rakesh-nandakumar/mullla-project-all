@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cat-001",
+    "name": "All",
+    "slug": "all",
+    "description": "Browse our complete collection"
+  },
+  {
+    "id": "cat-002",
+    "name": "Clothing",
+    "slug": "clothing",
+    "description": "Timeless wardrobe essentials"
+  },
+  {
+    "id": "cat-003",
+    "name": "Accessories",
+    "slug": "accessories",
+    "description": "Refined finishing touches"
+  },
+  {
+    "id": "cat-004",
+    "name": "Bags",
+    "slug": "bags",
+    "description": "Leather goods and carry-alls"
+  },
+  {
+    "id": "cat-005",
+    "name": "Home",
+    "slug": "home",
+    "description": "Curated objects for living"
+  }
+]

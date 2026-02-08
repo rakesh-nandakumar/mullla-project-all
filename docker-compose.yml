@@ -1,0 +1,226 @@
+# Mulla Shop - Docker Compose for Development
+# Run: docker-compose up --build
+
+services:
+  # ===========================================
+  # Single MySQL Database (simpler for dev)
+  # ===========================================
+  mysql:
+    image: mysql:8.0
+    container_name: mulla-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_USER: mulla_user
+      MYSQL_PASSWORD: mulla_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./backend/scripts/init-all-databases.sql:/docker-entrypoint-initdb.d/01-init.sql
+    networks:
+      - mulla-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ===========================================
+  # Redis for caching
+  # ===========================================
+  redis:
+    image: redis:7-alpine
+    container_name: mulla-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - mulla-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ===========================================
+  # RabbitMQ for Event-Driven Architecture
+  # ===========================================
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: mulla-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: mulla
+      RABBITMQ_DEFAULT_PASS: mulla_pass
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - mulla-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ===========================================
+  # Auth Service
+  # ===========================================
+  auth-service:
+    build:
+      context: ./backend/auth-service
+      dockerfile: Dockerfile
+    container_name: mulla-auth-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: mulla_user
+      DB_PASSWORD: mulla_password
+      DB_NAME: mulla_shop_auth
+      JWT_SECRET: mulla-dev-jwt-secret-key-12345
+      JWT_EXPIRES_IN: 24h
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://mulla:mulla_pass@rabbitmq:5672
+    ports:
+      - "3001:3001"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - mulla-network
+
+  # ===========================================
+  # Product Service
+  # ===========================================
+  product-service:
+    build:
+      context: ./backend/product-service
+      dockerfile: Dockerfile
+    container_name: mulla-product-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 3002
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: mulla_user
+      DB_PASSWORD: mulla_password
+      DB_NAME: mulla_shop_products
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://mulla:mulla_pass@rabbitmq:5672
+    ports:
+      - "3002:3002"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - mulla-network
+
+  # ===========================================
+  # Order Service
+  # ===========================================
+  order-service:
+    build:
+      context: ./backend/order-service
+      dockerfile: Dockerfile
+    container_name: mulla-order-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 3003
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: mulla_user
+      DB_PASSWORD: mulla_password
+      DB_NAME: mulla_shop_orders
+      PRODUCT_SERVICE_URL: http://product-service:3002
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://mulla:mulla_pass@rabbitmq:5672
+    ports:
+      - "3003:3003"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - mulla-network
+
+  # ===========================================
+  # API Gateway
+  # ===========================================
+  api-gateway:
+    build:
+      context: ./backend/api-gateway
+      dockerfile: Dockerfile
+    container_name: mulla-api-gateway
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      AUTH_SERVICE_URL: http://auth-service:3001
+      PRODUCT_SERVICE_URL: http://product-service:3002
+      ORDER_SERVICE_URL: http://order-service:3003
+      JWT_SECRET: mulla-dev-jwt-secret-key-12345
+      RATE_LIMIT_WINDOW_MS: 900000
+      RATE_LIMIT_MAX_REQUESTS: 1000
+      CORS_ORIGIN: http://localhost:5173
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "3000:3000"
+    depends_on:
+      - auth-service
+      - product-service
+      - order-service
+    networks:
+      - mulla-network
+
+  # ===========================================
+  # Frontend (React + Vite)
+  # ===========================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: development
+    container_name: mulla-frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      VITE_API_URL: http://localhost:3000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api-gateway
+    networks:
+      - mulla-network
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+
+# ===========================================
+# Volumes
+# ===========================================
+volumes:
+  mysql-data:
+
+# ===========================================
+# Network
+# ===========================================
+networks:
+  mulla-network:
+    driver: bridge

@@ -1,0 +1,74 @@
+@startuml
+!define AWSPUML https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/v14.0/LATEST/AWSPUML
+!include AWSPUML
+
+skinparam componentStyle rectangle
+
+AWSPUML::Networking_VPC(vpc, "VPC\nvpc-046470b244db27c2c", "10.0.0.0/16")
+
+AWSPUML::Compute_EKS(eks, "EKS Cluster\nmulla-shop-cluster", "k8s 1.29")
+AWSPUML::Compute_EC2(ng, "Worker Nodes\n3 x t3.small", "NodeGroup: mulla-shop-nodes-v2")
+
+AWSPUML::Database_RDS(rds, "RDS MySQL\nmulla-shop-mysql", "MySQL 8.0")
+AWSPUML::Database_ElastiCache(redis, "ElastiCache Redis\nmulla-shop-redis", "Redis 6+")
+AWSPUML::Messaging_MQ(mq, "Amazon MQ (RabbitMQ)\nBroker")
+
+AWSPUML::General_ContentDelivery(elb, "Classic ELB\nFrontend LoadBalancer")
+AWSPUML::General_Registry(ecr, "ECR Repositories\nmulla-shop/*")
+AWSPUML::Management_IAM(iam, "IAM & OIDC IRSA")
+AWSPUML::Management_CloudWatch(cw, "CloudWatch\nObservability & Logs")
+
+vpc - elb
+vpc - eks
+vpc - rds
+vpc - redis
+vpc - mq
+vpc - ecr
+vpc - cw
+vpc - iam
+
+eks - ng
+ng - rds
+ng - redis
+ng - mq
+
+' Inside EKS cluster: represent pods/services
+package "EKS Cluster (mulla-shop)" {
+  node frontend <<AWSPUML::Compute_EC2>> {
+    component FEApp as "Frontend (nginx + React)\nService: frontend" #LightBlue
+  }
+  node gateway <<AWSPUML::Compute_EC2>> {
+    component API as "API Gateway\nService: api-gateway" #LightGreen
+  }
+  node auth <<AWSPUML::Compute_EC2>> {
+    component AUTH as "Auth Service\nService: auth-service" #LightYellow
+  }
+  node prod <<AWSPUML::Compute_EC2>> {
+    component PROD as "Product Service\nService: product-service" #LightPink
+  }
+  node order <<AWSPUML::Compute_EC2>> {
+    component ORDER as "Order Service\nService: order-service" #Lavender
+  }
+  node obs <<AWSPUML::Compute_EC2>> {
+    component OBS as "Observability\nPrometheus + Grafana" #LightGray
+  }
+  node scale <<AWSPUML::Compute_EC2>> {
+    component SCALE as "Autoscaling\nHPA + Cluster Autoscaler" #LightSteelBlue
+  }
+}
+
+FEApp - API : "HTTP /api/*"
+API - AUTH : "internal API calls"
+API - PROD : "internal API calls"
+API - ORDER : "internal API calls"
+
+API - redis : "Redis cache (sessions, caching)" 
+AUTH - rds : "Auth DB" 
+PROD - rds : "Products DB" 
+ORDER - rds : "Orders DB"
+
+ORDER - mq : "Publish events to RabbitMQ"
+
+FEApp - elb : "Public traffic (HTTP)"
+
+@enduml

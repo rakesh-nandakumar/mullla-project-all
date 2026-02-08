@@ -1,0 +1,46 @@
+[
+  {
+    "id": "pm-001",
+    "name": "Cash on Delivery",
+    "code": "cash_on_delivery",
+    "description": "Pay when your order arrives",
+    "enabled": true,
+    "icon": "Banknote"
+  },
+  {
+    "id": "pm-002",
+    "name": "Bank Transfer",
+    "code": "bank_transfer",
+    "description": "Direct bank payment",
+    "enabled": false,
+    "icon": "Building2",
+    "comingSoon": true
+  },
+  {
+    "id": "pm-003",
+    "name": "Cocoa Payment",
+    "code": "cocoa_payment",
+    "description": "Pay with Cocoa",
+    "enabled": false,
+    "icon": "Wallet",
+    "comingSoon": true
+  },
+  {
+    "id": "pm-004",
+    "name": "Mint Pay",
+    "code": "mint_pay",
+    "description": "Fast & secure payments",
+    "enabled": false,
+    "icon": "CreditCard",
+    "comingSoon": true
+  },
+  {
+    "id": "pm-005",
+    "name": "PayEasy",
+    "code": "pay_easy",
+    "description": "Simple checkout",
+    "enabled": false,
+    "icon": "Smartphone",
+    "comingSoon": true
+  }
+]

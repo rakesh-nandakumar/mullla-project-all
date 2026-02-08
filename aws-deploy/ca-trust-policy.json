@@ -1,0 +1,18 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Principal": {
+                "Federated": "arn:aws:iam::616421593520:oidc-provider/oidc.eks.eu-north-1.amazonaws.com/id/A21448D0A0EA48D8090BD17CC14F8D62"
+            },
+            "Action": "sts:AssumeRoleWithWebIdentity",
+            "Condition": {
+                "StringEquals": {
+                    "oidc.eks.eu-north-1.amazonaws.com/id/A21448D0A0EA48D8090BD17CC14F8D62:aud": "sts.amazonaws.com",
+                    "oidc.eks.eu-north-1.amazonaws.com/id/A21448D0A0EA48D8090BD17CC14F8D62:sub": "system:serviceaccount:kube-system:cluster-autoscaler"
+                }
+            }
+        }
+    ]
+}

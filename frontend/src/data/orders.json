@@ -1,0 +1,168 @@
+[
+  {
+    "id": "ord-001",
+    "orderNumber": "ORD-2024-001",
+    "customer": {
+      "name": "Sarah Mitchell",
+      "email": "sarah.mitchell@email.com",
+      "phone": "+1 555 123 4567"
+    },
+    "shippingAddress": {
+      "street": "123 Oak Street",
+      "city": "Brooklyn",
+      "state": "NY",
+      "zipCode": "11201",
+      "country": "United States"
+    },
+    "billingAddress": {
+      "street": "123 Oak Street",
+      "city": "Brooklyn",
+      "state": "NY",
+      "zipCode": "11201",
+      "country": "United States"
+    },
+    "items": [
+      {
+        "productId": "prod-001",
+        "name": "Artisan Leather Tote",
+        "price": 289.00,
+        "quantity": 1
+      },
+      {
+        "productId": "prod-003",
+        "name": "Cashmere Blend Scarf",
+        "price": 175.00,
+        "quantity": 2
+      }
+    ],
+    "subtotal": 639.00,
+    "shipping": 0,
+    "total": 639.00,
+    "paymentMethod": "cash_on_delivery",
+    "status": "pending",
+    "createdAt": "2024-01-28T10:30:00Z"
+  },
+  {
+    "id": "ord-002",
+    "orderNumber": "ORD-2024-002",
+    "customer": {
+      "name": "James Chen",
+      "email": "j.chen@email.com",
+      "phone": "+1 555 987 6543"
+    },
+    "shippingAddress": {
+      "street": "456 Maple Avenue",
+      "city": "San Francisco",
+      "state": "CA",
+      "zipCode": "94102",
+      "country": "United States"
+    },
+    "billingAddress": {
+      "street": "456 Maple Avenue",
+      "city": "San Francisco",
+      "state": "CA",
+      "zipCode": "94102",
+      "country": "United States"
+    },
+    "items": [
+      {
+        "productId": "prod-002",
+        "name": "Minimalist Watch - Rose Gold",
+        "price": 425.00,
+        "quantity": 1
+      }
+    ],
+    "subtotal": 425.00,
+    "shipping": 0,
+    "total": 425.00,
+    "paymentMethod": "cash_on_delivery",
+    "status": "approved",
+    "createdAt": "2024-01-27T14:15:00Z"
+  },
+  {
+    "id": "ord-003",
+    "orderNumber": "ORD-2024-003",
+    "customer": {
+      "name": "Emily Rodriguez",
+      "email": "emily.r@email.com",
+      "phone": "+1 555 456 7890"
+    },
+    "shippingAddress": {
+      "street": "789 Pine Road",
+      "city": "Austin",
+      "state": "TX",
+      "zipCode": "78701",
+      "country": "United States"
+    },
+    "billingAddress": {
+      "street": "789 Pine Road",
+      "city": "Austin",
+      "state": "TX",
+      "zipCode": "78701",
+      "country": "United States"
+    },
+    "items": [
+      {
+        "productId": "prod-004",
+        "name": "Structured Wool Blazer",
+        "price": 595.00,
+        "quantity": 1
+      },
+      {
+        "productId": "prod-007",
+        "name": "Linen Blend Shirt",
+        "price": 145.00,
+        "quantity": 2
+      }
+    ],
+    "subtotal": 885.00,
+    "shipping": 0,
+    "total": 885.00,
+    "paymentMethod": "cash_on_delivery",
+    "status": "dispatched",
+    "createdAt": "2024-01-25T09:45:00Z"
+  },
+  {
+    "id": "ord-004",
+    "orderNumber": "ORD-2024-004",
+    "customer": {
+      "name": "Michael Thompson",
+      "email": "m.thompson@email.com",
+      "phone": "+1 555 321 0987"
+    },
+    "shippingAddress": {
+      "street": "321 Elm Street",
+      "city": "Portland",
+      "state": "OR",
+      "zipCode": "97201",
+      "country": "United States"
+    },
+    "billingAddress": {
+      "street": "321 Elm Street",
+      "city": "Portland",
+      "state": "OR",
+      "zipCode": "97201",
+      "country": "United States"
+    },
+    "items": [
+      {
+        "productId": "prod-005",
+        "name": "Ceramic Pour-Over Set",
+        "price": 89.00,
+        "quantity": 1
+      },
+      {
+        "productId": "prod-012",
+        "name": "Brass Desk Lamp",
+        "price": 285.00,
+        "quantity": 1
+      }
+    ],
+    "subtotal": 374.00,
+    "shipping": 0,
+    "total": 374.00,
+    "paymentMethod": "cash_on_delivery",
+    "status": "delivered",
+    "createdAt": "2024-01-20T16:20:00Z"
+  }
+]

@@ -1,0 +1,76 @@
+# ===========================================
+# Mulla Shop - ConfigMaps
+# ===========================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mulla-shop-config
+  namespace: mulla-shop
+  labels:
+    app.kubernetes.io/name: mulla-shop
+data:
+  # General
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"
+  
+  # Service URLs (internal K8s DNS)
+  AUTH_SERVICE_URL: "http://auth-service:3001"
+  PRODUCT_SERVICE_URL: "http://product-service:3002"
+  ORDER_SERVICE_URL: "http://order-service:3003"
+  NOTIFICATION_SERVICE_URL: "http://notification-service:3004"
+  
+  # Rate Limiting
+  RATE_LIMIT_WINDOW_MS: "900000"
+  RATE_LIMIT_MAX_REQUESTS: "100"
+  
+  # CORS
+  CORS_ORIGIN: "https://mullashop.com"
+  
+  # Email
+  FROM_EMAIL: "noreply@mullashop.com"
+  
+  # Feature Flags
+  ENABLE_RATE_LIMITING: "true"
+  ENABLE_REQUEST_LOGGING: "true"
+
+---
+# ===========================================
+# Database Configuration ConfigMap
+# ===========================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: database-config
+  namespace: mulla-shop
+  labels:
+    app.kubernetes.io/name: mulla-shop
+data:
+  # These will be overridden by Terraform outputs
+  DB_PORT: "3306"
+  
+  # Auth DB
+  AUTH_DB_NAME: "mulla_shop_auth"
+  
+  # Products DB
+  PRODUCTS_DB_NAME: "mulla_shop_products"
+  
+  # Orders DB
+  ORDERS_DB_NAME: "mulla_shop_orders"
+
+---
+# ===========================================
+# AWS Resources ConfigMap
+# ===========================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aws-config
+  namespace: mulla-shop
+  labels:
+    app.kubernetes.io/name: mulla-shop
+data:
+  AWS_REGION: "us-east-1"
+  # SQS Queue URLs will be populated from Terraform
+  SQS_ORDER_EVENTS_URL: ""
+  SQS_NOTIFICATION_URL: ""
+  SNS_ORDER_EVENTS_ARN: ""

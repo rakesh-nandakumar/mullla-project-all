@@ -1,0 +1,11 @@
+# ===========================================
+# Mulla Shop - Namespace
+# ===========================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mulla-shop
+  labels:
+    name: mulla-shop
+    app.kubernetes.io/name: mulla-shop
+    app.kubernetes.io/managed-by: kubectl

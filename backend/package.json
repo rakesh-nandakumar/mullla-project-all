@@ -1,0 +1,28 @@
+{
+  "name": "mulla-shop-backend",
+  "version": "1.0.0",
+  "description": "Microservices backend for Mulla Shop",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:product\" \"npm run dev:order\" \"npm run dev:notification\"",
+    "dev:gateway": "cd api-gateway && npm run dev",
+    "dev:auth": "cd auth-service && npm run dev",
+    "dev:product": "cd product-service && npm run dev",
+    "dev:order": "cd order-service && npm run dev",
+    "dev:notification": "cd notification-service && npm run dev",
+    "install:all": "npm install && cd shared && npm install && cd ../api-gateway && npm install && cd ../auth-service && npm install && cd ../product-service && npm install && cd ../order-service && npm install && cd ../notification-service && npm install",
+    "test": "npm run test:auth && npm run test:product && npm run test:order && npm run test:notification && npm run test:gateway",
+    "test:gateway": "cd api-gateway && npm test",
+    "test:auth": "cd auth-service && npm test",
+    "test:product": "cd product-service && npm test",
+    "test:order": "cd order-service && npm test",
+    "test:notification": "cd notification-service && npm test",
+    "db:init": "node scripts/init-databases.js",
+    "db:seed": "node scripts/seed-databases.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "concurrently": "^8.2.2",
+    "mysql2": "^3.16.2"
+  }
+}
