@@ -19,18 +19,18 @@ metadata:
     alb.ingress.kubernetes.io/healthcheck-timeout-seconds: "5"
     alb.ingress.kubernetes.io/healthy-threshold-count: "2"
     alb.ingress.kubernetes.io/unhealthy-threshold-count: "3"
-    
+
     # SSL/TLS
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
     alb.ingress.kubernetes.io/ssl-redirect: "443"
     # alb.ingress.kubernetes.io/certificate-arn: "" # Add ACM certificate ARN
-    
+
     # WAF Integration (add WAF ACL ARN from Terraform)
     # alb.ingress.kubernetes.io/wafv2-acl-arn: ""
-    
+
     # Security
-    alb.ingress.kubernetes.io/security-groups: ""  # Add security group
-    
+    alb.ingress.kubernetes.io/security-groups: "" # Add security group
+
     # Logging
     alb.ingress.kubernetes.io/load-balancer-attributes: |
       access_logs.s3.enabled=true,
@@ -50,7 +50,7 @@ spec:
                 name: api-gateway
                 port:
                   number: 80
-    
+
     # Frontend routes
     - host: mullashop.com
       http:
@@ -62,7 +62,7 @@ spec:
                 name: frontend
                 port:
                   number: 80
-    
+
     - host: www.mullashop.com
       http:
         paths:
@@ -103,7 +103,7 @@ spec:
     - Ingress
     - Egress
   ingress:
-    - from: []  # Allow from anywhere (ALB)
+    - from: [] # Allow from anywhere (ALB)
       ports:
         - protocol: TCP
           port: 3000
@@ -207,7 +207,7 @@ spec:
   policyTypes:
     - Ingress
   ingress:
-    - from: []  # Allow from anywhere (ALB)
+    - from: [] # Allow from anywhere (ALB)
       ports:
         - protocol: TCP
           port: 80

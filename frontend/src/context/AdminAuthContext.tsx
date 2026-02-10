@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
-import { authApi } from '../api';
+import React, { createContext, useContext, useState, useCallback } from "react";
+import { authApi } from "../api";
 
 interface AdminUser {
   id?: number;
@@ -15,27 +15,32 @@ interface AdminAuthContextType {
   logout: () => void;
 }
 
-const AdminAuthContext = createContext<AdminAuthContextType | undefined>(undefined);
+const AdminAuthContext = createContext<AdminAuthContextType | undefined>(
+  undefined,
+);
 
 export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AdminUser | null>(() => {
     return authApi.getStoredUser();
   });
 
-  const login = useCallback(async (email: string, password: string): Promise<boolean> => {
-    try {
-      const response = await authApi.login(email, password);
-      
-      if (response.success && response.data) {
-        setUser(response.data.user);
-        return true;
+  const login = useCallback(
+    async (email: string, password: string): Promise<boolean> => {
+      try {
+        const response = await authApi.login(email, password);
+
+        if (response.success && response.data) {
+          setUser(response.data.user);
+          return true;
+        }
+        return false;
+      } catch (error) {
+        console.error("Login error:", error);
+        return false;
       }
-      return false;
-    } catch (error) {
-      console.error('Login error:', error);
-      return false;
-    }
-  }, []);
+    },
+    [],
+  );
 
   const logout = useCallback(() => {
     authApi.logout();
@@ -43,7 +48,9 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AdminAuthContext.Provider value={{ user, isAuthenticated: !!user, login, logout }}>
+    <AdminAuthContext.Provider
+      value={{ user, isAuthenticated: !!user, login, logout }}
+    >
       {children}
     </AdminAuthContext.Provider>
   );
@@ -52,7 +59,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
 export function useAdminAuth() {
   const context = useContext(AdminAuthContext);
   if (!context) {
-    throw new Error('useAdminAuth must be used within an AdminAuthProvider');
+    throw new Error("useAdminAuth must be used within an AdminAuthProvider");
   }
   return context;
 }

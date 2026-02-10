@@ -1,13 +1,13 @@
-const mysql = require('mysql2/promise');
+const mysql = require("mysql2/promise");
 
 let pool;
 
 const dbConfig = {
-  host: process.env.DB_HOST || 'localhost',
+  host: process.env.DB_HOST || "localhost",
   port: process.env.DB_PORT || 3306,
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'mulla_shop_products',
+  user: process.env.DB_USER || "root",
+  password: process.env.DB_PASSWORD || "",
+  database: process.env.DB_NAME || "mulla_shop_products",
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
@@ -36,12 +36,14 @@ async function initDatabase() {
       password: dbConfig.password,
     });
 
-    await connection.query(`CREATE DATABASE IF NOT EXISTS ${dbConfig.database}`);
+    await connection.query(
+      `CREATE DATABASE IF NOT EXISTS ${dbConfig.database}`,
+    );
     await connection.end();
 
     // Now connect to the database and create tables
     const db = getPool();
-    
+
     // Create categories table
     await db.query(`
       CREATE TABLE IF NOT EXISTS categories (
@@ -74,10 +76,10 @@ async function initDatabase() {
       )
     `);
 
-    console.log('[Product Service] Database initialized successfully');
+    console.log("[Product Service] Database initialized successfully");
     return db;
   } catch (error) {
-    console.error('[Product Service] Database initialization error:', error);
+    console.error("[Product Service] Database initialization error:", error);
     throw error;
   }
 }

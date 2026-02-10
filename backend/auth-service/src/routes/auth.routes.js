@@ -1,7 +1,7 @@
-const express = require('express');
-const { body, validationResult } = require('express-validator');
-const authService = require('../services/auth.service');
-const { authMiddleware } = require('../middleware/auth.middleware');
+const express = require("express");
+const { body, validationResult } = require("express-validator");
+const authService = require("../services/auth.service");
+const { authMiddleware } = require("../middleware/auth.middleware");
 
 const router = express.Router();
 
@@ -10,11 +10,13 @@ const router = express.Router();
  * @desc Register a new admin
  */
 router.post(
-  '/register',
+  "/register",
   [
-    body('email').isEmail().withMessage('Please provide a valid email'),
-    body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
-    body('name').notEmpty().withMessage('Name is required'),
+    body("email").isEmail().withMessage("Please provide a valid email"),
+    body("password")
+      .isLength({ min: 6 })
+      .withMessage("Password must be at least 6 characters"),
+    body("name").notEmpty().withMessage("Name is required"),
   ],
   async (req, res, next) => {
     try {
@@ -28,13 +30,13 @@ router.post(
 
       res.status(201).json({
         success: true,
-        message: 'Admin registered successfully',
+        message: "Admin registered successfully",
         data: admin,
       });
     } catch (error) {
       next(error);
     }
-  }
+  },
 );
 
 /**
@@ -42,10 +44,10 @@ router.post(
  * @desc Login admin
  */
 router.post(
-  '/login',
+  "/login",
   [
-    body('email').isEmail().withMessage('Please provide a valid email'),
-    body('password').notEmpty().withMessage('Password is required'),
+    body("email").isEmail().withMessage("Please provide a valid email"),
+    body("password").notEmpty().withMessage("Password is required"),
   ],
   async (req, res, next) => {
     try {
@@ -59,7 +61,7 @@ router.post(
 
       res.json({
         success: true,
-        message: 'Login successful',
+        message: "Login successful",
         data: result,
       });
     } catch (error) {
@@ -68,20 +70,20 @@ router.post(
         message: error.message,
       });
     }
-  }
+  },
 );
 
 /**
  * @route GET /api/auth/me
  * @desc Get current admin profile
  */
-router.get('/me', authMiddleware, async (req, res, next) => {
+router.get("/me", authMiddleware, async (req, res, next) => {
   try {
     const admin = await authService.getAdminById(req.admin.id);
     if (!admin) {
       return res.status(404).json({
         success: false,
-        message: 'Admin not found',
+        message: "Admin not found",
       });
     }
 
@@ -98,13 +100,13 @@ router.get('/me', authMiddleware, async (req, res, next) => {
  * @route POST /api/auth/verify
  * @desc Verify JWT token (used by API Gateway)
  */
-router.post('/verify', async (req, res) => {
+router.post("/verify", async (req, res) => {
   try {
     const { token } = req.body;
     if (!token) {
       return res.status(400).json({
         success: false,
-        message: 'Token is required',
+        message: "Token is required",
       });
     }
 
@@ -128,11 +130,15 @@ router.post('/verify', async (req, res) => {
  * @desc Change admin password
  */
 router.post(
-  '/change-password',
+  "/change-password",
   authMiddleware,
   [
-    body('currentPassword').notEmpty().withMessage('Current password is required'),
-    body('newPassword').isLength({ min: 6 }).withMessage('New password must be at least 6 characters'),
+    body("currentPassword")
+      .notEmpty()
+      .withMessage("Current password is required"),
+    body("newPassword")
+      .isLength({ min: 6 })
+      .withMessage("New password must be at least 6 characters"),
   ],
   async (req, res, next) => {
     try {
@@ -142,11 +148,15 @@ router.post(
       }
 
       const { currentPassword, newPassword } = req.body;
-      await authService.changePassword(req.admin.id, currentPassword, newPassword);
+      await authService.changePassword(
+        req.admin.id,
+        currentPassword,
+        newPassword,
+      );
 
       res.json({
         success: true,
-        message: 'Password changed successfully',
+        message: "Password changed successfully",
       });
     } catch (error) {
       res.status(400).json({
@@ -154,7 +164,7 @@ router.post(
         message: error.message,
       });
     }
-  }
+  },
 );
 
 module.exports = router;

@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Minus, Plus, Check, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useCart } from '@/context/CartContext';
-import { useProduct } from '@/hooks/useApi';
+import { useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import { ArrowLeft, Minus, Plus, Check, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useCart } from "@/context/CartContext";
+import { useProduct } from "@/hooks/useApi";
 
 export default function ProductDetail() {
   const { productId } = useParams();
@@ -11,7 +11,7 @@ export default function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
 
-  const { data: product, isLoading, error } = useProduct(productId || '');
+  const { data: product, isLoading, error } = useProduct(productId || "");
 
   if (isLoading) {
     return (
@@ -24,7 +24,9 @@ export default function ProductDetail() {
   if (error || !product) {
     return (
       <div className="container-custom py-16 text-center">
-        <h1 className="font-display text-2xl font-semibold mb-4">Product Not Found</h1>
+        <h1 className="font-display text-2xl font-semibold mb-4">
+          Product Not Found
+        </h1>
         <Button asChild variant="outline">
           <Link to="/collection">Back to Collection</Link>
         </Button>
@@ -33,9 +35,9 @@ export default function ProductDetail() {
   }
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
     }).format(price);
   };
 
@@ -45,8 +47,8 @@ export default function ProductDetail() {
     setTimeout(() => setAdded(false), 2000);
   };
 
-  const incrementQuantity = () => setQuantity(q => q + 1);
-  const decrementQuantity = () => setQuantity(q => Math.max(1, q - 1));
+  const incrementQuantity = () => setQuantity((q) => q + 1);
+  const decrementQuantity = () => setQuantity((q) => Math.max(1, q - 1));
 
   return (
     <div className="container-custom py-8 md:py-12">
@@ -70,7 +72,7 @@ export default function ProductDetail() {
         </div>
 
         {/* Product Info */}
-        <div className="animate-fade-up" style={{ animationDelay: '100ms' }}>
+        <div className="animate-fade-up" style={{ animationDelay: "100ms" }}>
           <div className="sticky top-28">
             <p className="text-sm text-muted-foreground uppercase tracking-wide mb-2">
               {product.category}
@@ -78,7 +80,9 @@ export default function ProductDetail() {
             <h1 className="font-display text-3xl md:text-4xl font-semibold mb-4">
               {product.name}
             </h1>
-            <p className="text-2xl font-medium mb-6">{formatPrice(product.price)}</p>
+            <p className="text-2xl font-medium mb-6">
+              {formatPrice(product.price)}
+            </p>
 
             <p className="text-muted-foreground leading-relaxed mb-8">
               {product.description}
@@ -97,7 +101,11 @@ export default function ProductDetail() {
                   <Minus className="h-4 w-4" />
                 </Button>
                 <span className="w-12 text-center font-medium">{quantity}</span>
-                <Button variant="outline" size="icon" onClick={incrementQuantity}>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={incrementQuantity}
+                >
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
@@ -106,7 +114,9 @@ export default function ProductDetail() {
             {/* Stock Status */}
             {product.stock > 0 ? (
               <p className="text-sm text-status-approved mb-6">
-                {product.stock < 10 ? `Only ${product.stock} left in stock` : 'In Stock'}
+                {product.stock < 10
+                  ? `Only ${product.stock} left in stock`
+                  : "In Stock"}
               </p>
             ) : (
               <p className="text-sm text-status-cancelled mb-6">Out of Stock</p>
@@ -125,7 +135,7 @@ export default function ProductDetail() {
                   Added to Cart
                 </>
               ) : (
-                'Add to Cart'
+                "Add to Cart"
               )}
             </Button>
 
@@ -134,13 +144,17 @@ export default function ProductDetail() {
               <div className="flex items-start gap-4">
                 <div>
                   <h4 className="text-sm font-medium">Free Shipping</h4>
-                  <p className="text-sm text-muted-foreground">On orders over $150</p>
+                  <p className="text-sm text-muted-foreground">
+                    On orders over $150
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
                 <div>
                   <h4 className="text-sm font-medium">Easy Returns</h4>
-                  <p className="text-sm text-muted-foreground">30-day return policy</p>
+                  <p className="text-sm text-muted-foreground">
+                    30-day return policy
+                  </p>
                 </div>
               </div>
             </div>

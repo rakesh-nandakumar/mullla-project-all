@@ -3,32 +3,32 @@
  * Uses RabbitMQ for production-grade message queuing
  */
 
-const amqp = require('amqplib');
+const amqp = require("amqplib");
 
 class EventBus {
   constructor() {
     this.connection = null;
     this.channel = null;
-    this.exchange = 'mulla_shop_events';
+    this.exchange = "mulla_shop_events";
     this.handlers = new Map();
   }
 
   // Event types
   static EVENTS = {
-    ORDER_CREATED: 'order.created',
-    ORDER_STATUS_UPDATED: 'order.status.updated',
-    STOCK_UPDATED: 'product.stock.updated',
-    PRODUCT_CREATED: 'product.created',
-    PRODUCT_UPDATED: 'product.updated',
-    ADMIN_LOGIN: 'admin.login',
+    ORDER_CREATED: "order.created",
+    ORDER_STATUS_UPDATED: "order.status.updated",
+    STOCK_UPDATED: "product.stock.updated",
+    PRODUCT_CREATED: "product.created",
+    PRODUCT_UPDATED: "product.updated",
+    ADMIN_LOGIN: "admin.login",
   };
 
   /**
    * Connect to RabbitMQ
    */
   async connect() {
-    const url = process.env.RABBITMQ_URL || 'amqp://localhost:5672';
-    
+    const url = process.env.RABBITMQ_URL || "amqp://localhost:5672";
+
     try {
       // Retry connection with exponential backoff
       let retries = 5;
@@ -39,29 +39,33 @@ class EventBus {
         } catch (err) {
           retries--;
           if (retries === 0) throw err;
-          console.log(`[EventBus] Connection failed, retrying in 5s... (${retries} retries left)`);
-          await new Promise(resolve => setTimeout(resolve, 5000));
+          console.log(
+            `[EventBus] Connection failed, retrying in 5s... (${retries} retries left)`,
+          );
+          await new Promise((resolve) => setTimeout(resolve, 5000));
         }
       }
 
       this.channel = await this.connection.createChannel();
-      
+
       // Create topic exchange for event routing
-      await this.channel.assertExchange(this.exchange, 'topic', { durable: true });
-      
-      console.log('[EventBus] Connected to RabbitMQ');
-      
+      await this.channel.assertExchange(this.exchange, "topic", {
+        durable: true,
+      });
+
+      console.log("[EventBus] Connected to RabbitMQ");
+
       // Handle connection close
-      this.connection.on('close', () => {
-        console.log('[EventBus] Connection closed, reconnecting...');
+      this.connection.on("close", () => {
+        console.log("[EventBus] Connection closed, reconnecting...");
         setTimeout(() => this.connect(), 5000);
       });
-      
+
       return true;
     } catch (error) {
-      console.error('[EventBus] Failed to connect to RabbitMQ:', error.message);
+      console.error("[EventBus] Failed to connect to RabbitMQ:", error.message);
       // Fallback to in-memory events for development without RabbitMQ
-      console.log('[EventBus] Falling back to in-memory events');
+      console.log("[EventBus] Falling back to in-memory events");
       return false;
     }
   }
@@ -86,12 +90,12 @@ class EventBus {
         this.exchange,
         eventType,
         Buffer.from(JSON.stringify(message)),
-        { persistent: true }
+        { persistent: true },
       );
     } else {
       // Fallback: emit locally for handlers that subscribed
       const handlers = this.handlers.get(eventType) || [];
-      handlers.forEach(handler => handler(message));
+      handlers.forEach((handler) => handler(message));
     }
   }
 
@@ -102,15 +106,17 @@ class EventBus {
    * @param {function} handler - Handler function
    */
   async subscribe(eventType, queueName, handler) {
-    console.log(`[EventBus] Subscribing to: ${eventType} on queue: ${queueName}`);
+    console.log(
+      `[EventBus] Subscribing to: ${eventType} on queue: ${queueName}`,
+    );
 
     if (this.channel) {
       // Create durable queue
       await this.channel.assertQueue(queueName, { durable: true });
-      
+
       // Bind queue to exchange with routing key
       await this.channel.bindQueue(queueName, this.exchange, eventType);
-      
+
       // Consume messages
       await this.channel.consume(queueName, async (msg) => {
         if (msg) {

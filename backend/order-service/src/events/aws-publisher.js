@@ -2,21 +2,25 @@
  * AWS SQS Event Publisher
  * Production-ready event publishing with retry and DLQ support
  */
-const { SQSClient, SendMessageCommand, GetQueueUrlCommand } = require('@aws-sdk/client-sqs');
-const { SNSClient, PublishCommand } = require('@aws-sdk/client-sns');
+const {
+  SQSClient,
+  SendMessageCommand,
+  GetQueueUrlCommand,
+} = require("@aws-sdk/client-sqs");
+const { SNSClient, PublishCommand } = require("@aws-sdk/client-sns");
 
 class AWSEventPublisher {
   constructor(config = {}) {
-    this.region = config.region || process.env.AWS_REGION || 'us-east-1';
+    this.region = config.region || process.env.AWS_REGION || "us-east-1";
     this.sqsClient = new SQSClient({ region: this.region });
     this.snsClient = new SNSClient({ region: this.region });
-    
+
     // Queue URLs from environment
     this.orderEventsQueueUrl = process.env.SQS_ORDER_EVENTS_URL;
     this.notificationQueueUrl = process.env.SQS_NOTIFICATION_URL;
     this.orderEventsSnsArn = process.env.SNS_ORDER_EVENTS_ARN;
-    
-    this.enabled = process.env.USE_AWS_SQS === 'true';
+
+    this.enabled = process.env.USE_AWS_SQS === "true";
   }
 
   /**
@@ -31,33 +35,33 @@ class AWSEventPublisher {
    */
   async publishToSQS(queueUrl, event) {
     if (!this.enabled) {
-      console.log('[SQS] AWS SQS disabled, skipping publish');
+      console.log("[SQS] AWS SQS disabled, skipping publish");
       return null;
     }
 
     const messageBody = JSON.stringify({
       ...event,
       timestamp: new Date().toISOString(),
-      source: 'mulla-shop-order-service',
+      source: "mulla-shop-order-service",
     });
 
     const command = new SendMessageCommand({
       QueueUrl: queueUrl,
       MessageBody: messageBody,
-      MessageGroupId: event.aggregateId || 'default',
+      MessageGroupId: event.aggregateId || "default",
       MessageDeduplicationId: this.generateIdempotencyKey(
         event.type,
         event.aggregateId,
-        Date.now()
+        Date.now(),
       ),
       MessageAttributes: {
         EventType: {
-          DataType: 'String',
+          DataType: "String",
           StringValue: event.type,
         },
         AggregateType: {
-          DataType: 'String',
-          StringValue: event.aggregateType || 'order',
+          DataType: "String",
+          StringValue: event.aggregateType || "order",
         },
       },
     });
@@ -67,7 +71,7 @@ class AWSEventPublisher {
       console.log(`[SQS] Message sent: ${response.MessageId}`);
       return response;
     } catch (error) {
-      console.error('[SQS] Failed to publish message:', error);
+      console.error("[SQS] Failed to publish message:", error);
       throw error;
     }
   }
@@ -77,14 +81,14 @@ class AWSEventPublisher {
    */
   async publishToSNS(topicArn, event) {
     if (!this.enabled) {
-      console.log('[SNS] AWS SNS disabled, skipping publish');
+      console.log("[SNS] AWS SNS disabled, skipping publish");
       return null;
     }
 
     const message = JSON.stringify({
       ...event,
       timestamp: new Date().toISOString(),
-      source: 'mulla-shop-order-service',
+      source: "mulla-shop-order-service",
     });
 
     const command = new PublishCommand({
@@ -92,7 +96,7 @@ class AWSEventPublisher {
       Message: message,
       MessageAttributes: {
         EventType: {
-          DataType: 'String',
+          DataType: "String",
           StringValue: event.type,
         },
       },
@@ -103,7 +107,7 @@ class AWSEventPublisher {
       console.log(`[SNS] Message published: ${response.MessageId}`);
       return response;
     } catch (error) {
-      console.error('[SNS] Failed to publish message:', error);
+      console.error("[SNS] Failed to publish message:", error);
       throw error;
     }
   }
@@ -113,8 +117,8 @@ class AWSEventPublisher {
    */
   async publishOrderCreated(order) {
     const event = {
-      type: 'ORDER_CREATED',
-      aggregateType: 'order',
+      type: "ORDER_CREATED",
+      aggregateType: "order",
       aggregateId: order.id,
       data: {
         orderId: order.id,
@@ -144,8 +148,8 @@ class AWSEventPublisher {
    */
   async publishOrderStatusUpdated(order, previousStatus, newStatus) {
     const event = {
-      type: 'ORDER_STATUS_UPDATED',
-      aggregateType: 'order',
+      type: "ORDER_STATUS_UPDATED",
+      aggregateType: "order",
       aggregateId: order.id,
       data: {
         orderId: order.id,

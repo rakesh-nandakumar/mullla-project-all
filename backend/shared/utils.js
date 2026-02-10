@@ -4,7 +4,7 @@
 
 /**
  * Validate email format
- * @param {string} email 
+ * @param {string} email
  * @returns {boolean}
  */
 function validateEmail(email) {
@@ -14,12 +14,13 @@ function validateEmail(email) {
 
 /**
  * Validate phone number format
- * @param {string} phone 
+ * @param {string} phone
  * @returns {boolean}
  */
 function validatePhone(phone) {
-  const phoneRegex = /^[\+]?[(]?[0-9]{3}[)]?[-\s\.]?[0-9]{3}[-\s\.]?[0-9]{4,6}$/;
-  return phoneRegex.test(phone.replace(/\s/g, ''));
+  const phoneRegex =
+    /^[\+]?[(]?[0-9]{3}[)]?[-\s\.]?[0-9]{3}[-\s\.]?[0-9]{4,6}$/;
+  return phoneRegex.test(phone.replace(/\s/g, ""));
 }
 
 /**
@@ -28,16 +29,18 @@ function validatePhone(phone) {
  */
 function generateOrderNumber() {
   const year = new Date().getFullYear();
-  const random = Math.floor(Math.random() * 100000).toString().padStart(5, '0');
+  const random = Math.floor(Math.random() * 100000)
+    .toString()
+    .padStart(5, "0");
   return `ORD-${year}-${random}`;
 }
 
 /**
  * Generate a unique ID with prefix
- * @param {string} prefix 
+ * @param {string} prefix
  * @returns {string}
  */
-function generateId(prefix = 'id') {
+function generateId(prefix = "id") {
   const timestamp = Date.now().toString(36);
   const random = Math.random().toString(36).substring(2, 8);
   return `${prefix}-${timestamp}-${random}`;

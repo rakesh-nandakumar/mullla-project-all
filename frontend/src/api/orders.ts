@@ -1,5 +1,11 @@
-import { apiClient } from './client';
-import type { Order, OrderStatus, Customer, Address, OrderItem } from '../types';
+import { apiClient } from "./client";
+import type {
+  Order,
+  OrderStatus,
+  Customer,
+  Address,
+  OrderItem,
+} from "../types";
 
 interface CreateOrderData {
   customer: Customer;
@@ -23,16 +29,20 @@ export const orderApi = {
   /**
    * Get all orders (admin only)
    */
-  async getOrders(filters?: { status?: OrderStatus; email?: string; limit?: number }) {
+  async getOrders(filters?: {
+    status?: OrderStatus;
+    email?: string;
+    limit?: number;
+  }) {
     const params = new URLSearchParams();
-    
-    if (filters?.status) params.append('status', filters.status);
-    if (filters?.email) params.append('email', filters.email);
-    if (filters?.limit) params.append('limit', String(filters.limit));
+
+    if (filters?.status) params.append("status", filters.status);
+    if (filters?.email) params.append("email", filters.email);
+    if (filters?.limit) params.append("limit", String(filters.limit));
 
     const queryString = params.toString();
-    const endpoint = `/api/orders${queryString ? `?${queryString}` : ''}`;
-    
+    const endpoint = `/api/orders${queryString ? `?${queryString}` : ""}`;
+
     return apiClient.get<Order[]>(endpoint);
   },
 
@@ -40,7 +50,7 @@ export const orderApi = {
    * Get order statistics (admin only)
    */
   async getStats() {
-    return apiClient.get<OrderStats>('/api/orders/stats');
+    return apiClient.get<OrderStats>("/api/orders/stats");
   },
 
   /**
@@ -61,7 +71,7 @@ export const orderApi = {
    * Create a new order (public - guest checkout)
    */
   async createOrder(orderData: CreateOrderData) {
-    return apiClient.post<Order>('/api/orders', orderData);
+    return apiClient.post<Order>("/api/orders", orderData);
   },
 
   /**
@@ -75,12 +85,14 @@ export const orderApi = {
    * Get order events/history (admin only)
    */
   async getOrderEvents(id: string) {
-    return apiClient.get<Array<{
-      id: number;
-      event_type: string;
-      old_status: string | null;
-      new_status: string;
-      created_at: string;
-    }>>(`/api/orders/${id}/events`);
+    return apiClient.get<
+      Array<{
+        id: number;
+        event_type: string;
+        old_status: string | null;
+        new_status: string;
+        created_at: string;
+      }>
+    >(`/api/orders/${id}/events`);
   },
 };

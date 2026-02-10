@@ -3,23 +3,23 @@
  * Creates all required databases and tables for the microservices
  */
 
-const mysql = require('mysql2/promise');
+const mysql = require("mysql2/promise");
 
 const DB_CONFIG = {
-  host: process.env.DB_HOST || 'localhost',
+  host: process.env.DB_HOST || "localhost",
   port: process.env.DB_PORT || 3306,
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
+  user: process.env.DB_USER || "root",
+  password: process.env.DB_PASSWORD || "",
 };
 
 const DATABASES = {
-  auth: 'mulla_shop_auth',
-  products: 'mulla_shop_products',
-  orders: 'mulla_shop_orders',
+  auth: "mulla_shop_auth",
+  products: "mulla_shop_products",
+  orders: "mulla_shop_orders",
 };
 
 async function initDatabases() {
-  console.log('🚀 Starting database initialization...\n');
+  console.log("🚀 Starting database initialization...\n");
 
   try {
     const connection = await mysql.createConnection(DB_CONFIG);
@@ -30,12 +30,12 @@ async function initDatabases() {
       await connection.query(`CREATE DATABASE IF NOT EXISTS ${dbName}`);
     }
 
-    console.log('\n✅ Databases created successfully!\n');
+    console.log("\n✅ Databases created successfully!\n");
 
     // Initialize Auth DB
-    console.log('🔐 Initializing Auth database...');
+    console.log("🔐 Initializing Auth database...");
     await connection.query(`USE ${DATABASES.auth}`);
-    
+
     await connection.query(`
       CREATE TABLE IF NOT EXISTS admins (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -60,9 +60,9 @@ async function initDatabases() {
     `);
 
     // Initialize Products DB
-    console.log('📦 Initializing Products database...');
+    console.log("📦 Initializing Products database...");
     await connection.query(`USE ${DATABASES.products}`);
-    
+
     await connection.query(`
       CREATE TABLE IF NOT EXISTS categories (
         id VARCHAR(50) PRIMARY KEY,
@@ -94,9 +94,9 @@ async function initDatabases() {
     `);
 
     // Initialize Orders DB
-    console.log('📋 Initializing Orders database...');
+    console.log("📋 Initializing Orders database...");
     await connection.query(`USE ${DATABASES.orders}`);
-    
+
     await connection.query(`
       CREATE TABLE IF NOT EXISTS orders (
         id VARCHAR(50) PRIMARY KEY,
@@ -154,12 +154,11 @@ async function initDatabases() {
 
     await connection.end();
 
-    console.log('\n✅ All tables created successfully!');
+    console.log("\n✅ All tables created successfully!");
     console.log('\n📝 Next step: Run "npm run db:seed" to add sample data\n');
-
   } catch (error) {
-    console.error('❌ Database initialization failed:', error.message);
-    console.error('\n💡 Make sure MySQL/XAMPP is running on localhost:3306');
+    console.error("❌ Database initialization failed:", error.message);
+    console.error("\n💡 Make sure MySQL/XAMPP is running on localhost:3306");
     process.exit(1);
   }
 }

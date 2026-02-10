@@ -1,49 +1,65 @@
-import { Package, FolderTree, ShoppingCart, DollarSign, Loader2 } from 'lucide-react';
-import { useProducts, useOrders, useCategories, useOrderStats } from '@/hooks/useApi';
+import {
+  Package,
+  FolderTree,
+  ShoppingCart,
+  DollarSign,
+  Loader2,
+} from "lucide-react";
+import {
+  useProducts,
+  useOrders,
+  useCategories,
+  useOrderStats,
+} from "@/hooks/useApi";
 
 export default function AdminDashboard() {
   const { data: products = [], isLoading: productsLoading } = useProducts();
   const { data: orders = [], isLoading: ordersLoading } = useOrders();
-  const { data: categories = [], isLoading: categoriesLoading } = useCategories();
+  const { data: categories = [], isLoading: categoriesLoading } =
+    useCategories();
   const { data: orderStats } = useOrderStats();
 
   const isLoading = productsLoading || ordersLoading || categoriesLoading;
 
-  const totalRevenue = orderStats?.revenue || orders.reduce((sum, order) => sum + (order.total || 0), 0);
-  const pendingOrders = orderStats?.byStatus?.pending || orders.filter(o => o.status === 'pending').length;
-  const activeProducts = products.filter(p => p.enabled).length;
+  const totalRevenue =
+    orderStats?.revenue ||
+    orders.reduce((sum, order) => sum + (order.total || 0), 0);
+  const pendingOrders =
+    orderStats?.byStatus?.pending ||
+    orders.filter((o) => o.status === "pending").length;
+  const activeProducts = products.filter((p) => p.enabled).length;
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
     }).format(price);
   };
 
   const statsCards = [
     {
-      label: 'Total Revenue',
+      label: "Total Revenue",
       value: formatPrice(totalRevenue),
       icon: DollarSign,
-      color: 'bg-status-approved/10 text-status-approved',
+      color: "bg-status-approved/10 text-status-approved",
     },
     {
-      label: 'Pending Orders',
+      label: "Pending Orders",
       value: pendingOrders,
       icon: ShoppingCart,
-      color: 'bg-status-pending/10 text-status-pending',
+      color: "bg-status-pending/10 text-status-pending",
     },
     {
-      label: 'Active Products',
+      label: "Active Products",
       value: activeProducts,
       icon: Package,
-      color: 'bg-status-dispatched/10 text-status-dispatched',
+      color: "bg-status-dispatched/10 text-status-dispatched",
     },
     {
-      label: 'Categories',
+      label: "Categories",
       value: categories.length,
       icon: FolderTree,
-      color: 'bg-accent/10 text-accent',
+      color: "bg-accent/10 text-accent",
     },
   ];
 
@@ -52,8 +68,12 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-2xl md:text-3xl font-semibold">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Welcome back! Here's what's happening.</p>
+        <h1 className="font-display text-2xl md:text-3xl font-semibold">
+          Dashboard
+        </h1>
+        <p className="text-muted-foreground mt-1">
+          Welcome back! Here's what's happening.
+        </p>
       </div>
 
       {/* Stats Grid */}
@@ -66,7 +86,9 @@ export default function AdminDashboard() {
               className="bg-card rounded-lg p-4 md:p-6 shadow-soft animate-fade-up"
               style={{ animationDelay: `${index * 50}ms` }}
             >
-              <div className={`w-10 h-10 rounded-lg ${stat.color} flex items-center justify-center mb-3`}>
+              <div
+                className={`w-10 h-10 rounded-lg ${stat.color} flex items-center justify-center mb-3`}
+              >
                 <Icon className="h-5 w-5" />
               </div>
               <p className="text-2xl md:text-3xl font-semibold">{stat.value}</p>
@@ -87,27 +109,42 @@ export default function AdminDashboard() {
               <tr className="text-left text-sm text-muted-foreground border-b border-border">
                 <th className="px-4 md:px-6 py-3 font-medium">Order</th>
                 <th className="px-4 md:px-6 py-3 font-medium">Customer</th>
-                <th className="px-4 md:px-6 py-3 font-medium hidden md:table-cell">Date</th>
+                <th className="px-4 md:px-6 py-3 font-medium hidden md:table-cell">
+                  Date
+                </th>
                 <th className="px-4 md:px-6 py-3 font-medium">Status</th>
-                <th className="px-4 md:px-6 py-3 font-medium text-right">Total</th>
+                <th className="px-4 md:px-6 py-3 font-medium text-right">
+                  Total
+                </th>
               </tr>
             </thead>
             <tbody>
-              {recentOrders.map(order => (
-                <tr key={order.id} className="border-b border-border last:border-0">
-                  <td className="px-4 md:px-6 py-4 font-medium">{order.orderNumber}</td>
+              {recentOrders.map((order) => (
+                <tr
+                  key={order.id}
+                  className="border-b border-border last:border-0"
+                >
+                  <td className="px-4 md:px-6 py-4 font-medium">
+                    {order.orderNumber}
+                  </td>
                   <td className="px-4 md:px-6 py-4">{order.customer.name}</td>
                   <td className="px-4 md:px-6 py-4 text-muted-foreground hidden md:table-cell">
                     {new Date(order.createdAt).toLocaleDateString()}
                   </td>
                   <td className="px-4 md:px-6 py-4">
-                    <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full capitalize ${
-                      order.status === 'pending' ? 'bg-status-pending/10 text-status-pending' :
-                      order.status === 'approved' ? 'bg-status-approved/10 text-status-approved' :
-                      order.status === 'dispatched' ? 'bg-status-dispatched/10 text-status-dispatched' :
-                      order.status === 'delivered' ? 'bg-status-delivered/10 text-status-delivered' :
-                      'bg-status-cancelled/10 text-status-cancelled'
-                    }`}>
+                    <span
+                      className={`inline-flex px-2 py-1 text-xs font-medium rounded-full capitalize ${
+                        order.status === "pending"
+                          ? "bg-status-pending/10 text-status-pending"
+                          : order.status === "approved"
+                            ? "bg-status-approved/10 text-status-approved"
+                            : order.status === "dispatched"
+                              ? "bg-status-dispatched/10 text-status-dispatched"
+                              : order.status === "delivered"
+                                ? "bg-status-delivered/10 text-status-delivered"
+                                : "bg-status-cancelled/10 text-status-cancelled"
+                      }`}
+                    >
                       {order.status}
                     </span>
                   </td>

@@ -1,5 +1,5 @@
-import { apiClient } from './client';
-import type { Product, Category } from '../types';
+import { apiClient } from "./client";
+import type { Product, Category } from "../types";
 
 interface ProductsResponse {
   data: Product[];
@@ -25,16 +25,18 @@ export const productApi = {
     limit?: number;
   }) {
     const params = new URLSearchParams();
-    
-    if (filters?.category) params.append('category', filters.category);
-    if (filters?.featured !== undefined) params.append('featured', String(filters.featured));
-    if (filters?.enabled !== undefined) params.append('enabled', String(filters.enabled));
-    if (filters?.search) params.append('search', filters.search);
-    if (filters?.limit) params.append('limit', String(filters.limit));
+
+    if (filters?.category) params.append("category", filters.category);
+    if (filters?.featured !== undefined)
+      params.append("featured", String(filters.featured));
+    if (filters?.enabled !== undefined)
+      params.append("enabled", String(filters.enabled));
+    if (filters?.search) params.append("search", filters.search);
+    if (filters?.limit) params.append("limit", String(filters.limit));
 
     const queryString = params.toString();
-    const endpoint = `/api/products${queryString ? `?${queryString}` : ''}`;
-    
+    const endpoint = `/api/products${queryString ? `?${queryString}` : ""}`;
+
     return apiClient.get<Product[]>(endpoint);
   },
 
@@ -49,7 +51,7 @@ export const productApi = {
    * Create a new product (admin only)
    */
   async createProduct(product: Partial<Product>) {
-    return apiClient.post<Product>('/api/products', product);
+    return apiClient.post<Product>("/api/products", product);
   },
 
   /**
@@ -77,12 +79,14 @@ export const productApi = {
    * Check stock availability
    */
   async checkStock(items: Array<{ productId: string; quantity: number }>) {
-    return apiClient.post<Array<{
-      productId: string;
-      requested: number;
-      available: number;
-      sufficient: boolean;
-    }>>('/api/products/check-stock', { items });
+    return apiClient.post<
+      Array<{
+        productId: string;
+        requested: number;
+        available: number;
+        sufficient: boolean;
+      }>
+    >("/api/products/check-stock", { items });
   },
 };
 
@@ -91,7 +95,7 @@ export const categoryApi = {
    * Get all categories
    */
   async getCategories() {
-    return apiClient.get<Category[]>('/api/categories');
+    return apiClient.get<Category[]>("/api/categories");
   },
 
   /**
@@ -105,7 +109,7 @@ export const categoryApi = {
    * Create a new category (admin only)
    */
   async createCategory(category: Partial<Category>) {
-    return apiClient.post<Category>('/api/categories', category);
+    return apiClient.post<Category>("/api/categories", category);
   },
 
   /**

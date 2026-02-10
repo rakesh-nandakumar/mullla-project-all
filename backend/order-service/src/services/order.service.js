@@ -1,8 +1,9 @@
-const { getPool } = require('../config/database');
-const { publishEvent } = require('../events/publisher');
-const axios = require('axios');
+const { getPool } = require("../config/database");
+const { publishEvent } = require("../events/publisher");
+const axios = require("axios");
 
-const PRODUCT_SERVICE_URL = process.env.PRODUCT_SERVICE_URL || 'http://localhost:3002';
+const PRODUCT_SERVICE_URL =
+  process.env.PRODUCT_SERVICE_URL || "http://localhost:3002";
 
 class OrderService {
   /**
@@ -19,7 +20,9 @@ class OrderService {
    */
   generateOrderNumber() {
     const year = new Date().getFullYear();
-    const random = Math.floor(Math.random() * 100000).toString().padStart(5, '0');
+    const random = Math.floor(Math.random() * 100000)
+      .toString()
+      .padStart(5, "0");
     return `ORD-${year}-${random}`;
   }
 
@@ -28,34 +31,34 @@ class OrderService {
    */
   async getAllOrders(filters = {}) {
     const pool = getPool();
-    let query = 'SELECT * FROM orders WHERE 1=1';
+    let query = "SELECT * FROM orders WHERE 1=1";
     const params = [];
 
     if (filters.status) {
-      query += ' AND status = ?';
+      query += " AND status = ?";
       params.push(filters.status);
     }
 
     if (filters.email) {
-      query += ' AND customer_email = ?';
+      query += " AND customer_email = ?";
       params.push(filters.email);
     }
 
-    query += ' ORDER BY created_at DESC';
+    query += " ORDER BY created_at DESC";
 
     if (filters.limit) {
-      query += ' LIMIT ?';
+      query += " LIMIT ?";
       params.push(parseInt(filters.limit));
     }
 
     const [orders] = await pool.query(query, params);
-    
+
     // Fetch items for each order
     const ordersWithItems = await Promise.all(
       orders.map(async (order) => {
         const items = await this.getOrderItems(order.id);
         return this.formatOrder(order, items);
-      })
+      }),
     );
 
     return ordersWithItems;
@@ -67,10 +70,10 @@ class OrderService {
   async getOrderItems(orderId) {
     const pool = getPool();
     const [items] = await pool.query(
-      'SELECT * FROM order_items WHERE order_id = ?',
-      [orderId]
+      "SELECT * FROM order_items WHERE order_id = ?",
+      [orderId],
     );
-    return items.map(item => ({
+    return items.map((item) => ({
       productId: item.product_id,
       name: item.product_name,
       price: parseFloat(item.price),
@@ -119,8 +122,10 @@ class OrderService {
    */
   async getOrderById(id) {
     const pool = getPool();
-    const [orders] = await pool.query('SELECT * FROM orders WHERE id = ?', [id]);
-    
+    const [orders] = await pool.query("SELECT * FROM orders WHERE id = ?", [
+      id,
+    ]);
+
     if (orders.length === 0) {
       return null;
     }
@@ -134,8 +139,11 @@ class OrderService {
    */
   async getOrderByNumber(orderNumber) {
     const pool = getPool();
-    const [orders] = await pool.query('SELECT * FROM orders WHERE order_number = ?', [orderNumber]);
-    
+    const [orders] = await pool.query(
+      "SELECT * FROM orders WHERE order_number = ?",
+      [orderNumber],
+    );
+
     if (orders.length === 0) {
       return null;
     }
@@ -159,22 +167,25 @@ class OrderService {
 
       // Check stock availability
       try {
-        const stockCheck = await axios.post(`${PRODUCT_SERVICE_URL}/api/products/check-stock`, {
-          items: orderData.items.map(item => ({
-            productId: item.productId,
-            quantity: item.quantity,
-          })),
-        });
+        const stockCheck = await axios.post(
+          `${PRODUCT_SERVICE_URL}/api/products/check-stock`,
+          {
+            items: orderData.items.map((item) => ({
+              productId: item.productId,
+              quantity: item.quantity,
+            })),
+          },
+        );
 
         if (!stockCheck.data.available) {
-          throw new Error('Some items are out of stock');
+          throw new Error("Some items are out of stock");
         }
       } catch (error) {
         if (error.response) {
-          throw new Error('Failed to verify stock availability');
+          throw new Error("Failed to verify stock availability");
         }
         // If product service is down, continue without stock check in dev
-        console.warn('[Order Service] Could not verify stock, continuing...');
+        console.warn("[Order Service] Could not verify stock, continuing...");
       }
 
       // Insert order
@@ -205,43 +216,48 @@ class OrderService {
           orderData.shipping || 0,
           orderData.total,
           orderData.paymentMethod,
-          'pending',
-        ]
+          "pending",
+        ],
       );
 
       // Insert order items
       for (const item of orderData.items) {
         await connection.query(
-          'INSERT INTO order_items (order_id, product_id, product_name, price, quantity) VALUES (?, ?, ?, ?, ?)',
-          [orderId, item.productId, item.name, item.price, item.quantity]
+          "INSERT INTO order_items (order_id, product_id, product_name, price, quantity) VALUES (?, ?, ?, ?, ?)",
+          [orderId, item.productId, item.name, item.price, item.quantity],
         );
       }
 
       // Log order event
       await connection.query(
-        'INSERT INTO order_events (order_id, event_type, new_status) VALUES (?, ?, ?)',
-        [orderId, 'ORDER_CREATED', 'pending']
+        "INSERT INTO order_events (order_id, event_type, new_status) VALUES (?, ?, ?)",
+        [orderId, "ORDER_CREATED", "pending"],
       );
 
       // Decrease stock INSIDE the transaction — rollback order if stock fails
       try {
-        const stockResponse = await axios.post(`${PRODUCT_SERVICE_URL}/api/products/decrease-stock`, {
-          items: orderData.items.map(item => ({
-            productId: item.productId,
-            quantity: item.quantity,
-          })),
-        });
+        const stockResponse = await axios.post(
+          `${PRODUCT_SERVICE_URL}/api/products/decrease-stock`,
+          {
+            items: orderData.items.map((item) => ({
+              productId: item.productId,
+              quantity: item.quantity,
+            })),
+          },
+        );
 
         if (!stockResponse.data.success) {
-          throw new Error('Stock decrease failed');
+          throw new Error("Stock decrease failed");
         }
       } catch (error) {
         // Stock decrease failed — rollback the entire order
         await connection.rollback();
         if (error.response && error.response.data) {
-          throw new Error(error.response.data.message || 'Failed to reserve stock');
+          throw new Error(
+            error.response.data.message || "Failed to reserve stock",
+          );
         }
-        throw new Error('Failed to reserve stock: ' + error.message);
+        throw new Error("Failed to reserve stock: " + error.message);
       }
 
       await connection.commit();
@@ -249,7 +265,7 @@ class OrderService {
       const order = await this.getOrderById(orderId);
 
       // Publish ORDER_CREATED event
-      publishEvent('ORDER_CREATED', order);
+      publishEvent("ORDER_CREATED", order);
 
       return order;
     } catch (error) {
@@ -265,31 +281,40 @@ class OrderService {
    */
   async updateOrderStatus(id, newStatus, adminId = null) {
     const pool = getPool();
-    
+
     const order = await this.getOrderById(id);
     if (!order) {
-      throw new Error('Order not found');
+      throw new Error("Order not found");
     }
 
     const oldStatus = order.status;
-    const validStatuses = ['pending', 'approved', 'dispatched', 'delivered', 'cancelled'];
-    
+    const validStatuses = [
+      "pending",
+      "approved",
+      "dispatched",
+      "delivered",
+      "cancelled",
+    ];
+
     if (!validStatuses.includes(newStatus)) {
-      throw new Error('Invalid status');
+      throw new Error("Invalid status");
     }
 
-    await pool.query('UPDATE orders SET status = ? WHERE id = ?', [newStatus, id]);
+    await pool.query("UPDATE orders SET status = ? WHERE id = ?", [
+      newStatus,
+      id,
+    ]);
 
     // Log order event
     await pool.query(
-      'INSERT INTO order_events (order_id, event_type, old_status, new_status, metadata) VALUES (?, ?, ?, ?, ?)',
-      [id, 'STATUS_UPDATED', oldStatus, newStatus, JSON.stringify({ adminId })]
+      "INSERT INTO order_events (order_id, event_type, old_status, new_status, metadata) VALUES (?, ?, ?, ?, ?)",
+      [id, "STATUS_UPDATED", oldStatus, newStatus, JSON.stringify({ adminId })],
     );
 
     const updatedOrder = await this.getOrderById(id);
 
     // Publish ORDER_STATUS_UPDATED event
-    publishEvent('ORDER_STATUS_UPDATED', {
+    publishEvent("ORDER_STATUS_UPDATED", {
       order: updatedOrder,
       oldStatus,
       newStatus,
@@ -304,19 +329,21 @@ class OrderService {
   async getOrderStats() {
     const pool = getPool();
 
-    const [totalResult] = await pool.query('SELECT COUNT(*) as count FROM orders');
+    const [totalResult] = await pool.query(
+      "SELECT COUNT(*) as count FROM orders",
+    );
     const [statusCounts] = await pool.query(
-      'SELECT status, COUNT(*) as count FROM orders GROUP BY status'
+      "SELECT status, COUNT(*) as count FROM orders GROUP BY status",
     );
     const [revenueResult] = await pool.query(
-      "SELECT SUM(total) as revenue FROM orders WHERE status != 'cancelled'"
+      "SELECT SUM(total) as revenue FROM orders WHERE status != 'cancelled'",
     );
     const [todayResult] = await pool.query(
-      'SELECT COUNT(*) as count FROM orders WHERE DATE(created_at) = CURDATE()'
+      "SELECT COUNT(*) as count FROM orders WHERE DATE(created_at) = CURDATE()",
     );
 
     const statusMap = {};
-    statusCounts.forEach(row => {
+    statusCounts.forEach((row) => {
       statusMap[row.status] = row.count;
     });
 
@@ -334,8 +361,8 @@ class OrderService {
   async getOrderEvents(orderId) {
     const pool = getPool();
     const [events] = await pool.query(
-      'SELECT * FROM order_events WHERE order_id = ? ORDER BY created_at DESC',
-      [orderId]
+      "SELECT * FROM order_events WHERE order_id = ? ORDER BY created_at DESC",
+      [orderId],
     );
     return events;
   }

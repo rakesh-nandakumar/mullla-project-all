@@ -1,4 +1,4 @@
-import { API_BASE_URL } from './config';
+import { API_BASE_URL } from "./config";
 
 /**
  * Base API client with common functionality
@@ -11,20 +11,20 @@ class ApiClient {
   }
 
   private getAuthHeader(): Record<string, string> {
-    const token = localStorage.getItem('adminToken');
+    const token = localStorage.getItem("adminToken");
     return token ? { Authorization: `Bearer ${token}` } : {};
   }
 
   async request<T>(
     endpoint: string,
-    options: RequestInit = {}
+    options: RequestInit = {},
   ): Promise<{ success: boolean; data?: T; message?: string; errors?: any[] }> {
     const url = `${this.baseUrl}${endpoint}`;
-    
+
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...this.getAuthHeader(),
-      ...(options.headers as Record<string, string> || {}),
+      ...((options.headers as Record<string, string>) || {}),
     };
 
     try {
@@ -38,48 +38,48 @@ class ApiClient {
       if (!response.ok) {
         return {
           success: false,
-          message: data.message || 'Request failed',
+          message: data.message || "Request failed",
           errors: data.errors,
         };
       }
 
       return data;
     } catch (error) {
-      console.error('API Error:', error);
+      console.error("API Error:", error);
       return {
         success: false,
-        message: error instanceof Error ? error.message : 'Network error',
+        message: error instanceof Error ? error.message : "Network error",
       };
     }
   }
 
   async get<T>(endpoint: string) {
-    return this.request<T>(endpoint, { method: 'GET' });
+    return this.request<T>(endpoint, { method: "GET" });
   }
 
   async post<T>(endpoint: string, body: any) {
     return this.request<T>(endpoint, {
-      method: 'POST',
+      method: "POST",
       body: JSON.stringify(body),
     });
   }
 
   async put<T>(endpoint: string, body: any) {
     return this.request<T>(endpoint, {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(body),
     });
   }
 
   async patch<T>(endpoint: string, body: any) {
     return this.request<T>(endpoint, {
-      method: 'PATCH',
+      method: "PATCH",
       body: JSON.stringify(body),
     });
   }
 
   async delete<T>(endpoint: string) {
-    return this.request<T>(endpoint, { method: 'DELETE' });
+    return this.request<T>(endpoint, { method: "DELETE" });
   }
 }
 
